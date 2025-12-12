@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - TutorTrack</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <div class="nav-title">
+                <span class="material-icons">school</span>
+                <h2>My Learning Dashboard</h2>
+            </div>
+            <button class="btn-text" onclick="navigateTo('index.html')">
+                <span class="material-icons" style="vertical-align: middle;">home</span>
+                Home
+            </button>
+        </nav>
+
+        <main class="dashboard">
+            <!-- Student Selector -->
+            <div class="section">
+                <div class="section-header">
+                    <h3>Select Student</h3>
+                    <button class="btn-secondary" onclick="openCreateProfileModal()">
+                        <span class="material-icons" style="vertical-align: middle; font-size: 18px;">person_add</span>
+                        Create New Profile
+                    </button>
+                </div>
+                <select id="studentSelector" class="form-group" style="width: 100%; padding: 12px; border-radius: 8px; font-size: 1rem;">
+                    <option value="">Choose a student...</option>
+                </select>
+            </div>
+
+            <!-- Welcome Section -->
+            <div id="welcomeSection" class="section" style="display: none;">
+                <h3 style="color: var(--primary); margin-bottom: 12px;">Welcome, <span id="studentName"></span>!</h3>
+                <p style="color: #666; font-size: 1.1rem;">Here are your current learning projects</p>
+            </div>
+
+            <!-- Progress Overview -->
+            <div id="overviewSection" class="section" style="display: none;">
+                <div class="section-header">
+                    <h3>Progress Overview</h3>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                    <div style="background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%); padding: 20px; border-radius: 12px; color: white;">
+                        <div style="font-size: 2rem; font-weight: 500;" id="totalProjects">0</div>
+                        <div style="opacity: 0.9;">Total Projects</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, var(--accent) 0%, #FF9800 100%); padding: 20px; border-radius: 12px; color: white;">
+                        <div style="font-size: 2rem; font-weight: 500;" id="inProgressProjects">0</div>
+                        <div style="opacity: 0.9;">In Progress</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, var(--secondary-light) 0%, var(--secondary) 100%); padding: 20px; border-radius: 12px; color: white;">
+                        <div style="font-size: 2rem; font-weight: 500;" id="completedProjects">0</div>
+                        <div style="opacity: 0.9;">Completed</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Projects -->
+            <div id="projectsSection" class="section" style="display: none;">
+                <div class="section-header">
+                    <h3>My Projects</h3>
+                </div>
+                <div id="projectsList" class="project-list">
+                    <!-- Projects will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Flashcards Section -->
+            <div id="flashcardsSection" class="section" style="display: none;">
+                <div class="section-header">
+                    <h3>My Flashcards</h3>
+                    <button class="btn-secondary" onclick="openCreateFlashcardModal()">
+                        <span class="material-icons" style="vertical-align: middle; font-size: 18px;">add</span>
+                        Create Flashcard
+                    </button>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px;">
+                    <div style="background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%); padding: 20px; border-radius: 12px; text-align: center;">
+                        <div style="font-size: 2rem; font-weight: 500; color: var(--primary);" id="totalCards">0</div>
+                        <div style="color: #555;">Total Cards</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%); padding: 20px; border-radius: 12px; text-align: center;">
+                        <div style="font-size: 2rem; font-weight: 500; color: #F57C00;" id="dueCards">0</div>
+                        <div style="color: #555;">Due Today</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%); padding: 20px; border-radius: 12px; text-align: center;">
+                        <div style="font-size: 2rem; font-weight: 500; color: var(--secondary-dark);" id="masteredCards">0</div>
+                        <div style="color: #555;">Mastered</div>
+                    </div>
+                </div>
+
+                <button id="studyButton" class="btn-primary" onclick="startStudySession()" style="width: 100%; padding: 16px; font-size: 1.1rem; margin-bottom: 20px;" disabled>
+                    <span class="material-icons" style="vertical-align: middle; font-size: 24px;">school</span>
+                    Start Study Session
+                </button>
+
+                <div id="flashcardsList">
+                    <!-- Flashcards will be loaded here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Project Detail Modal -->
+    <div id="projectDetailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="detailTitle">Project Details</h3>
+                <button class="close-btn" onclick="closeProjectDetail()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div id="projectDetailContent">
+                <!-- Details will be loaded here -->
+            </div>
+            <div class="modal-actions">
+                <button class="btn-primary" onclick="closeProjectDetail()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Help Assistant Modal -->
+    <div id="helpAssistantModal" class="modal">
+        <div class="modal-content" style="max-width: 700px; max-height: 80vh; display: flex; flex-direction: column;">
+            <div class="modal-header">
+                <div>
+                    <h3>Learning Assistant</h3>
+                    <p style="font-size: 0.9rem; color: #666; margin-top: 4px;">Ask me anything about your assignments!</p>
+                </div>
+                <button class="close-btn" onclick="closeHelpAssistant()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+
+            <!-- Quick Help Topics -->
+            <div id="quickTopics" style="margin-bottom: 16px;">
+                <p style="font-size: 0.9rem; color: #666; margin-bottom: 8px;">Quick help topics:</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                    <button class="quick-topic-btn" onclick="askQuestion('How do I get started on my project?')">
+                        Getting Started
+                    </button>
+                    <button class="quick-topic-btn" onclick="askQuestion('What are my learning goals?')">
+                        Learning Goals
+                    </button>
+                    <button class="quick-topic-btn" onclick="askQuestion('How can I improve my progress?')">
+                        Improve Progress
+                    </button>
+                    <button class="quick-topic-btn" onclick="askQuestion('What should I focus on next?')">
+                        Next Steps
+                    </button>
+                    <button class="quick-topic-btn" onclick="askQuestion('Research')">
+                        <span class="material-icons" style="vertical-align: middle; font-size: 16px; margin-right: 4px;">search</span>
+                        Research Topics
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div id="chatMessages" style="flex: 1; overflow-y: auto; background: #F5F5F5; border-radius: 8px; padding: 16px; margin-bottom: 16px; min-height: 300px;">
+                <div class="assistant-message">
+                    <div style="display: flex; align-items: start; gap: 12px;">
+                        <div style="width: 36px; height: 36px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0;">
+                            <span class="material-icons" style="font-size: 20px;">smart_toy</span>
+                        </div>
+                        <div style="background: white; padding: 12px 16px; border-radius: 12px; border-top-left-radius: 4px; flex: 1;">
+                            <p style="margin: 0; color: #333;">Hi! I'm your Learning Assistant. I can help you understand your assignments, guide you through your projects step-by-step, and research topics on the web for you. What would you like to know?</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input -->
+            <div style="display: flex; gap: 8px;">
+                <input type="text" id="chatInput" placeholder="Type your question here..."
+                       style="flex: 1; padding: 12px; border: 1px solid #DADADA; border-radius: 24px; font-size: 1rem;"
+                       onkeypress="handleChatKeyPress(event)">
+                <button onclick="sendMessage()" style="background: var(--primary); color: white; border: none; width: 48px; height: 48px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                    <span class="material-icons">send</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Profile Modal -->
+    <div id="createProfileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create Your Student Profile</h3>
+                <button class="close-btn" onclick="closeCreateProfileModal()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <form id="createProfileForm">
+                <div class="form-group">
+                    <label for="newStudentName">Your Full Name</label>
+                    <input type="text" id="newStudentName" required placeholder="Enter your name">
+                </div>
+                <div class="form-group">
+                    <label for="newStudentGrade">Grade Level</label>
+                    <select id="newStudentGrade" required>
+                        <option value="">Select your grade...</option>
+                        <option value="1st Grade">1st Grade</option>
+                        <option value="2nd Grade">2nd Grade</option>
+                        <option value="3rd Grade">3rd Grade</option>
+                        <option value="4th Grade">4th Grade</option>
+                        <option value="5th Grade">5th Grade</option>
+                        <option value="6th Grade">6th Grade</option>
+                        <option value="7th Grade">7th Grade</option>
+                        <option value="8th Grade">8th Grade</option>
+                        <option value="9th Grade">9th Grade</option>
+                        <option value="10th Grade">10th Grade</option>
+                        <option value="11th Grade">11th Grade</option>
+                        <option value="12th Grade">12th Grade</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="newStudentEmail">Email (Optional)</label>
+                    <input type="email" id="newStudentEmail" placeholder="your.email@example.com">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-text" onclick="closeCreateProfileModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Create Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Upload Assignment Modal -->
+    <div id="uploadAssignmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Upload Assignment</h3>
+                <button class="close-btn" onclick="closeUploadModal()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <form id="uploadAssignmentForm">
+                <input type="hidden" id="uploadProjectId">
+                <div class="form-group">
+                    <label for="assignmentFile">Choose File</label>
+                    <input type="file" id="assignmentFile" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.zip" required>
+                    <p style="font-size: 0.85rem; color: #666; margin-top: 4px;">Accepted formats: PDF, Word, Text, Images, ZIP</p>
+                </div>
+                <div class="form-group">
+                    <label for="assignmentNotes">Notes (Optional)</label>
+                    <textarea id="assignmentNotes" placeholder="Add any comments about your submission..."></textarea>
+                </div>
+                <div id="uploadPreview" style="display: none; margin-bottom: 16px; padding: 12px; background: #F5F5F5; border-radius: 8px;">
+                    <p style="margin: 0 0 8px 0; font-weight: 500;">Selected file:</p>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span class="material-icons" style="color: var(--primary);">description</span>
+                        <span id="uploadFileName"></span>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-text" onclick="closeUploadModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Upload Assignment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Submissions Modal -->
+    <div id="viewSubmissionsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>My Submissions</h3>
+                <button class="close-btn" onclick="closeViewSubmissionsModal()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <div id="submissionsList">
+                <!-- Submissions will be loaded here -->
+            </div>
+            <div class="modal-actions">
+                <button class="btn-primary" onclick="closeViewSubmissionsModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Flashcard Modal -->
+    <div id="createFlashcardModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create Flashcard</h3>
+                <button class="close-btn" onclick="closeCreateFlashcardModal()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <form id="createFlashcardForm">
+                <div class="form-group">
+                    <label for="flashcardProject">Related Project (Optional)</label>
+                    <select id="flashcardProject">
+                        <option value="">General / Not project-specific</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="flashcardFront">Front (Question/Term)</label>
+                    <textarea id="flashcardFront" required placeholder="e.g., What is photosynthesis?" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="flashcardBack">Back (Answer/Definition)</label>
+                    <textarea id="flashcardBack" required placeholder="e.g., The process by which plants convert light energy into chemical energy..." rows="4"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-text" onclick="closeCreateFlashcardModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Create Flashcard</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Study Session Modal -->
+    <div id="studySessionModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <div>
+                    <h3>Study Session</h3>
+                    <p style="margin: 4px 0 0 0; color: #666;" id="sessionProgress">Card 1 of 10</p>
+                </div>
+                <button class="close-btn" onclick="endStudySession()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+
+            <div id="studyCard" class="flashcard-container">
+                <div class="flashcard" id="flashcard" onclick="flipCard()">
+                    <div class="flashcard-front">
+                        <div class="flashcard-label">Question</div>
+                        <div class="flashcard-content" id="cardFront"></div>
+                    </div>
+                    <div class="flashcard-back">
+                        <div class="flashcard-label">Answer</div>
+                        <div class="flashcard-content" id="cardBack"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ratingButtons" style="display: none; margin-top: 24px;">
+                <p style="text-align: center; margin-bottom: 12px; color: #666;">How well did you know this?</p>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+                    <button onclick="rateCard('hard')" style="background: #EF5350; color: white; border: none; padding: 16px; border-radius: 8px; cursor: pointer; font-weight: 500;">
+                        <span class="material-icons" style="display: block; font-size: 32px;">sentiment_very_dissatisfied</span>
+                        Hard<br><small style="opacity: 0.9;">Review in 1 day</small>
+                    </button>
+                    <button onclick="rateCard('medium')" style="background: #FFA726; color: white; border: none; padding: 16px; border-radius: 8px; cursor: pointer; font-weight: 500;">
+                        <span class="material-icons" style="display: block; font-size: 32px;">sentiment_neutral</span>
+                        Medium<br><small style="opacity: 0.9;">Review in 3 days</small>
+                    </button>
+                    <button onclick="rateCard('easy')" style="background: #66BB6A; color: white; border: none; padding: 16px; border-radius: 8px; cursor: pointer; font-weight: 500;">
+                        <span class="material-icons" style="display: block; font-size: 32px;">sentiment_very_satisfied</span>
+                        Easy<br><small style="opacity: 0.9;">Review in 7 days</small>
+                    </button>
+                </div>
+            </div>
+
+            <div id="sessionComplete" style="display: none; text-align: center; padding: 40px 20px;">
+                <span class="material-icons" style="font-size: 80px; color: var(--secondary);">check_circle</span>
+                <h3 style="margin: 16px 0; color: var(--secondary);">Study Session Complete!</h3>
+                <p style="color: #666; margin-bottom: 24px;">Great job! You've reviewed all your due cards.</p>
+                <button class="btn-primary" onclick="endStudySession()">Finish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Help Button (only visible when student is selected) -->
+    <button id="helpButton" class="fab" onclick="openHelpAssistant()" style="display: none;" title="Get help with your assignments">
+        <span class="material-icons">help</span>
+    </button>
+
+    <script src="student-app.js"></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutor Dashboard - TutorTrack</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <div class="nav-title">
+                <span class="material-icons">person</span>
+                <h2>Tutor Dashboard</h2>
+            </div>
+            <button class="btn-text" onclick="navigateTo('index.html')">
+                <span class="material-icons" style="vertical-align: middle;">home</span>
+                Home
+            </button>
+        </nav>
+
+        <main class="dashboard">
+            <div class="section">
+                <div class="section-header">
+                    <h3>My Students</h3>
+                    <button class="btn-secondary" onclick="openAddStudentModal()">
+                        <span class="material-icons" style="vertical-align: middle; font-size: 18px;">add</span>
+                        Add Student
+                    </button>
+                </div>
+                <div class="student-list" id="studentList">
+                    <!-- Students will be populated by JavaScript -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Student</h3>
+                <button class="close-btn" onclick="closeAddStudentModal()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <form id="addStudentForm">
+                <div class="form-group">
+                    <label for="studentName">Student Name</label>
+                    <input type="text" id="studentName" required>
+                </div>
+                <div class="form-group">
+                    <label for="studentGrade">Grade Level</label>
+                    <input type="text" id="studentGrade" placeholder="e.g., 5th Grade">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-text" onclick="closeAddStudentModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Project Modal -->
+    <div id="addProjectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Project</h3>
+                <button class="close-btn" onclick="closeAddProjectModal()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <form id="addProjectForm">
+                <input type="hidden" id="projectStudentId">
+                <div class="form-group">
+                    <label for="projectTitle">Project Title</label>
+                    <input type="text" id="projectTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="projectDescription">Description</label>
+                    <textarea id="projectDescription" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="projectGoals">Learning Goals</label>
+                    <textarea id="projectGoals" placeholder="What should the student learn from this project?"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-text" onclick="closeAddProjectModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Project Modal -->
+    <div id="editProjectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Update Project Progress</h3>
+                <button class="close-btn" onclick="closeEditProjectModal()">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+            <form id="editProjectForm">
+                <input type="hidden" id="editStudentId">
+                <input type="hidden" id="editProjectId">
+                <div class="form-group">
+                    <label for="editProjectTitle">Project Title</label>
+                    <input type="text" id="editProjectTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="editProjectDescription">Description</label>
+                    <textarea id="editProjectDescription" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="editProjectStatus">Status</label>
+                    <select id="editProjectStatus">
+                        <option value="not-started">Not Started</option>
+                        <option value="in-progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editProjectProgress">Progress (%)</label>
+                    <input type="range" id="editProjectProgress" min="0" max="100" value="0"
+                           oninput="document.getElementById('progressValue').textContent = this.value + '%'">
+                    <span id="progressValue">0%</span>
+                </div>
+                <div class="form-group">
+                    <label for="editProjectNotes">Progress Notes</label>
+                    <textarea id="editProjectNotes" placeholder="Add notes about student progress..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-text" onclick="closeEditProjectModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Update Project</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="tutor-app.js"></script>
+</body>
+</html>
